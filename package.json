@@ -1,0 +1,19 @@
+{
+  "name": "openweb3-deploy",
+  "version": "1.0.0",
+  "description": "Send a built static site to openWeb3 and get a one-time publish link",
+  "type": "module",
+  "bin": {
+    "openweb3": "openweb3.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "files": [
+    "openweb3.mjs",
+    "action.yaml",
+    "LICENSE-orbiter.txt",
+    "LICENSE"
+  ],
+  "license": "SEE LICENSE IN LICENSE"
+}

@@ -1,0 +1,74 @@
+# Publish to openWeb3 from GitHub. Builds the site, sends the folder to openWeb3 and puts a
+# one-time publish link in the job summary. Open the link on a device with MetaMask to see the price and confirm;
+# nothing is paid until then. The build steps follow Orbiter's MIT-licensed GitHub Action (Copyright (c) 2025 Orbiter
+# Hosting LLC; notice in LICENSE-orbiter.txt).
+name: "Publish to openWeb3"
+description: "Build a static site and get a one-time openWeb3 publish link"
+inputs:
+  build-dir:
+    description: "Folder that holds the built site, for example dist, out or public"
+    required: true
+  build-command:
+    description: "Command that builds the site (leave empty if the folder is already built)"
+    required: false
+    default: "npm run build"
+  node-version:
+    description: "Node.js version"
+    required: false
+    default: "20.x"
+  token:
+    description: "Your openWeb3 deploy token (keep it in a repository secret, for example OPENWEB3_TOKEN)"
+    required: true
+
+runs:
+  using: "composite"
+  steps:
+    - name: Check the token
+      shell: bash
+      env:
+        OPENWEB3_TOKEN: ${{ inputs.token }}
+      run: |
+        if [ -z "$OPENWEB3_TOKEN" ]; then
+          echo "Make a deploy token on https://openweb3.dev/publish, add it as the repository secret OPENWEB3_TOKEN, then run this again."
+          exit 1
+        fi
+
+    - name: Pick the package manager
+      if: inputs.build-command != ''
+      shell: bash
+      id: pm
+      env:
+        BUILD_CMD: ${{ inputs.build-command }}
+      run: |
+        case "$BUILD_CMD" in
+          "yarn "*) echo "manager=yarn" >> "$GITHUB_OUTPUT" ;;
+          "pnpm "*) echo "manager=pnpm" >> "$GITHUB_OUTPUT" ;;
+          "bun "*) echo "manager=bun" >> "$GITHUB_OUTPUT" ;;
+          *) echo "manager=npm" >> "$GITHUB_OUTPUT" ;;
+        esac
+
+    - uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Install and build
+      if: inputs.build-command != ''
+      shell: bash
+      env:
+        BUILD_CMD: ${{ inputs.build-command }}
+      run: |
+        case "${{ steps.pm.outputs.manager }}" in
+          yarn) npm install -g yarn && yarn install --frozen-lockfile ;;
+          pnpm) npm install -g pnpm && pnpm install --frozen-lockfile ;;
+          bun) npm install -g bun && bun install ;;
+          *) npm ci ;;
+        esac
+        $BUILD_CMD
+
+    - name: Send the folder to openWeb3
+      shell: bash
+      env:
+        OPENWEB3_TOKEN: ${{ inputs.token }}
+        BUILD_DIR: ${{ inputs.build-dir }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: node "$ACTION_PATH/openweb3.mjs" deploy "$BUILD_DIR"

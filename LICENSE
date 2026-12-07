@@ -1,0 +1,14 @@
+Copyright (c) 2026 H1 Tech LLC. All rights reserved.
+
+You may run this software, unchanged, to send your own website to openWeb3 (https://openweb3.dev): from a terminal,
+with npx, or as a GitHub Action in your own workflows. GitHub, npm and your own computer may make the copies that
+running it needs.
+
+You may not copy, modify, publish, distribute, sublicense or sell this software or any part of it, except as the
+paragraph above allows, without written permission from H1 Tech LLC (info@h1-tech.dev).
+
+Parts of action.yaml follow Orbiter's GitHub Action, which is under the MIT License; its notice is in
+LICENSE-orbiter.txt and applies to those parts.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED. IN NO EVENT SHALL H1 TECH LLC BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.
